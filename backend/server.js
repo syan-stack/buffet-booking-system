@@ -14,7 +14,7 @@ const app = express();
  * ==============================
  */
 
-app.use(express.static(path.resolve(__dirname, '../frontend'), { dotfiles: 'deny' }));
+app.use(express.static(path.resolve(__dirname, 'public'), { dotfiles: 'deny' }));
 
 // WAJIB UNTUK JSON
 app.use(express.json());
