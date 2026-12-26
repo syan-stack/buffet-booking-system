@@ -1,0 +1,35 @@
+* { box-sizing:border-box; margin:0; padding:0 }
+body {
+  display:grid;
+  place-items:center;
+  min-height:100vh;
+  min-height:100dvh;
+  background:radial-gradient(ellipse at center,#62432b,#25190f 80%);
+}
+.poster {
+  position:relative;
+  width:min(100vw, max(370px, 53.5185vh));
+  width:min(100vw, max(370px, 53.5185dvh));
+  box-shadow:0 0 50px #130c08aa;
+}
+.poster img {display:block; width:100%; height:auto}
+.poster a {
+  display:block;
+  border-radius:10px;
+  transition:background-color .18s,box-shadow .18s;
+  touch-action:manipulation;
+}
+.poster a:focus-visible {outline:3px solid #694322;outline-offset:2px}
+.poster a:active {background:#6b422730}
+@media (hover:hover) {
+  .poster a:hover {background:#ffda9629;box-shadow:0 0 0 2px #b3875177}
+}
+/* Coordinates relative to the original 578 × 1080 artwork. */
+.booking {position:absolute;left:21.95%;top:49.25%;width:56.8%;height:6.2%}
+.poster nav {
+  position:absolute;left:26.45%;top:78.4%;width:47.6%;height:8.9%;
+  display:grid;grid-template-columns:repeat(4,1fr)
+}
+@media(max-width:580px) and (orientation:portrait) {
+  .poster {width:100%}
+}
