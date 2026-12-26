@@ -9,9 +9,23 @@
 
   <!-- FONTS -->
   <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/intro.css">
 </head>
 
 <body>
+<dialog id="intro" aria-label="Selamat datang ke Kopi Tenggek">
+  <video muted playsinline preload="none" poster="images/langsir.jpg" aria-hidden="true"></video>
+  <div class="embers" aria-hidden="true"></div>
+  <button class="enter" type="button" aria-label="Buka langsir Kopi Tenggek">
+    <span class="greeting">Selamat datang ke<br><strong>Kopi Tenggek</strong></span>
+    <span class="seal"><svg width="25" height="28" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="13" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4M12 16v4"/><circle cx="12" cy="16" r="1"/>
+    </svg></span>
+    <span class="hint">Tekan untuk buka</span>
+  </button>
+  <button class="skip" type="button" aria-label="Langkau intro">×</button>
+</dialog>
+<script src="js/intro.js"></script>
 
 <div class="hero">
   <div class="overlay"></div>
