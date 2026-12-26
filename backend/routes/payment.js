@@ -1,6 +1,6 @@
 const express = require('express');
 const axios = require('axios');
-const crypto = require('crypto');
+const publicUrl = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || '').replace(/\/$/, '');
 const pool = require('../config/db');
 
 const router = express.Router();
@@ -51,8 +51,8 @@ router.post('/billplz', async (req, res) => {
         email: booking.email,
         name: booking.customer_name,
         amount: Math.round(finalAmount * 100),
-        callback_url: `${process.env.BASE_URL}/api/payment/callback`,
-        redirect_url: `${process.env.BASE_URL}/api/payment/return`
+        callback_url: `${publicUrl}/api/payment/callback`,
+        redirect_url: `${publicUrl}/api/payment/return`
       },
       {
         auth: {
@@ -81,82 +81,41 @@ router.post('/billplz', async (req, res) => {
  * RETURN (SOURCE OF TRUTH)
  * =====================================================
  */
+async function verifyBill(id) {
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id)) return null;
+  const { rows } = await pool.query('SELECT id, total_amount FROM bookings WHERE bill_id = $1', [id]);
+  if (rows.length !== 1) return null;
+  const { data } = await axios.get(process.env.BILLPLZ_BASE_URL + '/bills/' + id, {
+    auth: { username: process.env.BILLPLZ_API_KEY, password: '' },
+    timeout: 10000
+  });
+  const expected = Math.round((Number(rows[0].total_amount) + TRANSACTION_FEE) * 100);
+  if (data.id !== id || data.collection_id !== process.env.BILLPLZ_COLLECTION_ID ||
+      data.paid !== true || Number(data.paid_amount) !== expected) return null;
+  const result = await pool.query(
+    "UPDATE bookings SET payment_status = 'PAID' WHERE bill_id = $1 AND id = $2 RETURNING id",
+    [id, rows[0].id]
+  );
+  return result.rows[0]?.id;
+}
+
 router.get('/return', async (req, res) => {
   try {
-    const billId = req.query['billplz[id]'];
-
-    if (!billId) {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment-failed.html`);
-    }
-
-    // Verify directly with Billplz
-    const billRes = await axios.get(
-      `${process.env.BILLPLZ_BASE_URL}/bills/${billId}`,
-      {
-        auth: {
-          username: process.env.BILLPLZ_API_KEY,
-          password: ''
-        }
-      }
-    );
-
-    const isPaid =
-      billRes.data.paid === true ||
-      billRes.data.paid === "true" ||
-      Number(billRes.data.paid_amount) > 0;
-
-    if (!isPaid) {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment-failed.html`);
-    }
-
-    const update = await pool.query(
-      `UPDATE bookings
-       SET payment_status = 'PAID'
-       WHERE bill_id = $1
-       RETURNING id`,
-      [billId]
-    );
-
-    if (update.rows.length === 0) {
-      return res.redirect(`${process.env.FRONTEND_URL}/payment-failed.html`);
-    }
-
-    const bookingId = update.rows[0].id;
-
-    return res.redirect(
-      `${process.env.FRONTEND_URL}/success.html?booking_id=${bookingId}`
-    );
-
+    const id = await verifyBill(req.query['billplz[id]']);
+    if (id) return res.redirect('/success.html?booking_id=' + encodeURIComponent(id));
   } catch (err) {
-    console.error("RETURN ERROR:", err.response?.data || err.message);
-    return res.redirect(`${process.env.FRONTEND_URL}/payment-failed.html`);
+    console.error('Bill lookup failed', err.message);
   }
+  res.redirect('/payment-failed.html');
 });
 
-
-/**
- * =====================================================
- * CALLBACK (OPTIONAL - NOT REQUIRED FOR SUCCESS FLOW)
- * =====================================================
- */
 router.post('/callback', async (req, res) => {
   try {
-    const { id: bill_id, paid } = req.body;
-
-    if (paid === true || paid === "true") {
-      await pool.query(
-        `UPDATE bookings
-         SET payment_status = 'PAID'
-         WHERE bill_id = $1`,
-        [bill_id]
-      );
-    }
-
+    await verifyBill(req.body?.id);
     res.send('OK');
-
   } catch (err) {
-    console.error("CALLBACK ERROR:", err.message);
-    res.send('OK');
+    console.error('Callback verification failed', err.message);
+    res.sendStatus(502);
   }
 });
 

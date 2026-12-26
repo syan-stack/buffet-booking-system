@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
-const cors = require('cors');
+const path = require('node:path');
 
 const bookingRoutes = require('./routes/booking');
 const paymentRoutes = require('./routes/payment');
@@ -14,8 +14,7 @@ const app = express();
  * ==============================
  */
 
-// CORS
-app.use(cors());
+app.use(express.static(path.resolve(__dirname, '../frontend'), { dotfiles: 'deny' }));
 
 // WAJIB UNTUK JSON
 app.use(express.json());
@@ -38,7 +37,7 @@ app.use('/api/payment', paymentRoutes);
  * ==============================
  */
 
-app.get('/', (req, res) => {
+app.get('/health', (req, res) => {
   res.send('API running 🚀');
 });
 

@@ -99,7 +99,7 @@
 
 <body>
 
-  <div class="success-box">
+  <div class="success-box" hidden>
     <h1>TEMPAHAN BERJAYA</h1>
     <div class="warning">
       ‼️ Sila screenshot sebagai bukti tempahan ‼️
@@ -116,7 +116,7 @@
   </div>
 
 <script>
-const API_BASE = "https://api.kopitenggeklarkin.com";
+const API_BASE = window.location.origin;
 
 const params = new URLSearchParams(window.location.search);
 const bookingId = params.get("booking_id");
@@ -127,6 +127,8 @@ if (!bookingId) {
   fetch(`${API_BASE}/api/bookings/${bookingId}`)
     .then(res => res.json())
     .then(data => {
+      if (data.payment_status !== 'PAID') throw new Error('Unconfirmed');
+      document.querySelector('.success-box').hidden = false;
       document.getElementById("name").textContent =
         data.customer_name;
 
@@ -138,7 +140,7 @@ if (!bookingId) {
     })
     .catch(() => {
       document.body.innerHTML =
-        "<h2 style='color:white'>Tempahan berjaya tetapi gagal papar maklumat.</h2>";
+        "<h2 style='color:white'>Status bayaran belum dapat disahkan.</h2>";
     });
 }
 </script>

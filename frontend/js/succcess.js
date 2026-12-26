@@ -1,4 +1,4 @@
-const API_BASE = "https://api.kopitenggeklarkin.com";
+const API_BASE = window.location.origin;
 
 const params = new URLSearchParams(window.location.search);
 const bookingId = params.get("booking_id");
@@ -34,7 +34,7 @@ async function loadBooking() {
   } catch (err) {
     console.error("SUCCESS PAGE ERROR:", err);
     document.body.innerHTML =
-      "<h2>Tempahan berjaya tetapi gagal papar maklumat.</h2>";
+      "<h2>Status bayaran belum dapat disahkan.</h2>";
   }
 }
 

@@ -1,4 +1,4 @@
-const API_BASE = "https://buffet-booking-system.onrender.com";
+const API_BASE = window.location.origin;
 const TRANSACTION_FEE = 1.60;
 
 const bookingId = localStorage.getItem('booking_id');

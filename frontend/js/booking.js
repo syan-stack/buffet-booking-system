@@ -1,4 +1,4 @@
-const API_BASE = "https://buffet-booking-system.onrender.com";
+const API_BASE = window.location.origin;
 
 const adultInput = document.getElementById('adult');
 const childInput = document.getElementById('child');
