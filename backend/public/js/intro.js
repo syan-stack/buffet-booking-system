@@ -30,6 +30,12 @@
     }
     timeout = setTimeout(finish,2000);
   }
+  video.onstalled = () => {
+    if (enter.disabled && !intro.classList.contains('fallback') && video.readyState < 3) {
+      clearTimeout(timeout);
+      timeout = setTimeout(fallback, 3500);
+    }
+  };
   video.onended = finish;
   video.onerror = fallback;
   video.onplaying = () => {
@@ -42,7 +48,11 @@
     skip.focus({preventScroll:true});
     intro.classList.add('playing');
     timeout = setTimeout(fallback, 4000);
-    video.play().catch(fallback);
+    video.muted = true;
+    video.playsInline = true;
+    try {
+      video.play()?.catch(fallback);
+    } catch { fallback(); }
   };
   intro.showModal();
   if (!reduced) {

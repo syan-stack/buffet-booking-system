@@ -33,3 +33,52 @@ body {
 @media(max-width:580px) and (orientation:portrait) {
   .poster {width:100%}
 }
+.brand,.motto,.booking span {display:none}
+@media (min-width:768px) and (hover:hover), (min-width:1024px) {
+  .poster {
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:480px;
+    overflow:hidden;
+    container-type:size;
+    --art:url('../images/buffet-2026.jpg');
+    --paper:#f5ead8;
+  }
+  .poster img {height:100%;object-fit:fill}
+  /* Keep the original full-width floral frame, but lay out its centre at natural proportions. */
+  .poster::before {
+    content:"";position:absolute;inset:19% 14% 12%;
+    background:var(--paper);
+    clip-path:polygon(24% 0,76% 0,76% 7%,100% 20%,100% 100%,0 100%,0 20%,24% 7%);
+  }
+  .poster::before,.brand,.motto {pointer-events:none}
+  .brand,.motto,.poster .booking,.poster nav {
+    position:absolute;left:50%;transform:translateX(-50%);
+  }
+  .brand {
+    display:block;top:19%;height:25%;aspect-ratio:210/198;
+    max-width:36%;background:var(--art) 50% 23.36% / 275.24% 545.45% no-repeat;
+    mask-image:linear-gradient(transparent,#000 4% 96%,transparent);
+  }
+  .motto {
+    display:block;top:46%;width:70%;text-align:center;color:#543c28;
+    font:500 min(3cqh,3cqw)/1.3 Georgia,serif;letter-spacing:.21em;text-transform:uppercase;
+  }
+  .poster .booking {
+    display:grid;place-items:center;top:54%;height:9%;width:min(54cqh,55%);
+    border-radius:2cqh;background:#8e705a;color:#fff7e6;
+    font:bold min(3.15cqh,3.2cqw) Arial,sans-serif;text-decoration:none;text-transform:uppercase;
+    transition:background .2s,box-shadow .2s;
+  }
+  .poster .booking:hover {background:#76573f;box-shadow:0 5px 16px #62432b33}
+  .booking span {display:inline}
+  .poster nav {
+    top:67.5%;width:min(42cqh,60%);aspect-ratio:276/146;height:auto;
+    background:var(--art) 50.66% 84.8% / 209.42% 739.73% no-repeat;
+    mask-image:linear-gradient(transparent,#000 5% 95%,transparent);
+
+    padding-top:min(7.9cqh,11.25cqw);
+  }
+  .poster nav a {margin:0 2px 6px}
+}
