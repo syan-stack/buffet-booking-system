@@ -1,7 +1,7 @@
 const API_BASE = window.location.origin;
 const TRANSACTION_FEE = 1.60;
 
-const bookingId = localStorage.getItem('booking_id');
+const bookingId = new URLSearchParams(location.search).get('booking_id') || localStorage.getItem('booking_id');
 
 if (!bookingId) {
   alert('Booking tidak dijumpai. Sila buat tempahan semula.');
@@ -13,7 +13,7 @@ const payBtn = document.getElementById('payBtn');
 
 async function loadBooking() {
   try {
-    const res = await fetch(`${API_BASE}/api/bookings/${bookingId}`);
+    const res = await fetch(`${API_BASE}/api/bookings/${encodeURIComponent(bookingId)}`);
 
     const data = await res.json();
 
@@ -22,6 +22,12 @@ async function loadBooking() {
       return;
     }
 
+    if (data.pax_details) {
+      document.getElementById('details').textContent = Object.entries(buffet.tickets)
+        .filter(([key]) => data.pax_details[key])
+        .map(([key,item]) => item.label + ' × ' + data.pax_details[key]).join(' · ');
+    }
+    payBtn.disabled = data.payment_status !== 'PENDING';
     const buffetAmount = Number(data.total_amount);
     const finalAmount = buffetAmount + TRANSACTION_FEE;
 

@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');
+const app=require('express')();
+const db=require('./config/db');
+const axios=require('axios');
+const router=require('./routes/booking');
+let used=0, saved, billed;
+db.query=async(sql,params)=>{
+ if(sql.startsWith('SELECT COALESCE')) return {rows:[{total:used}]};
+ if(sql.startsWith('INSERT')) {
+   saved={id:123,total_pax:params[3],total_amount:params[4],pax_details:params[8],payment_status:'PENDING'};
+ }
+ return {rows:[saved]};
+};
+axios.post=async(url,data)=>{billed=data.amount;return {data:{id:'mock',url:'https://example.com'}}};
+app.use(require('express').json());
+app.use('/api/bookings',router);
+app.use('/api/payment',require('./routes/payment'));
+const server=app.listen(0,'127.0.0.1',async()=>{
+ try {
+  const base='http://127.0.0.1:'+server.address().port;
+  const body={booking_date:'2099-04-01',adult:1,infant:1,senior:1,child:1,oku:1,customer_name:'Test',phone:'0123456789',email:'test@example.com'};
+  const post=(over,path='/api/bookings')=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...over})});
+  for(const invalid of [{adult:-1},{senior:1.5},{email:''},{booking_date:'2023-04-01'},{booking_date:'2099-02-30'},{infant:199},{adult:0,child:0,senior:0,oku:0},{adult:'1'}]) assert.equal((await post(invalid)).status,400);
+  used=196;assert.equal((await post({})).status,400);
+  used=195;assert.equal((await post({expected_cents:1})).status,409);
+  assert.equal((await post({total_amount:1})).status,200);
+  const info=await (await fetch(base+'/api/bookings/123')).json();
+  assert.equal(info.total_pax,5);assert.equal(info.total_amount,'176.70');assert.equal(info.pax_details.infant,1);
+  assert.equal((await post({booking_id:123},'/api/payment/billplz')).status,200);
+  assert.equal(billed,17830);
+  console.log('PASS 5 pax, RM176.70 + RM1.60, invalid bookings rejected');
+ } finally {server.close()}
+});

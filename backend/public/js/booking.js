@@ -1,100 +1,99 @@
-const API_BASE = window.location.origin;
+'use strict';
+const byId = id => document.getElementById(id);
+const form = byId('booking');
+const date = byId('booking_date');
+const seat = byId('seat-info');
+const pay = byId('payBtn');
+const error = byId('error');
+const counts = {};
+let remaining = null, busy = false, request = 0;
+const money = cents => (cents/100).toFixed(2);
 
-const adultInput = document.getElementById('adult');
-const childInput = document.getElementById('child');
-const paxEl = document.getElementById('total_pax');
-const amountEl = document.getElementById('total_amount');
-const dateInput = document.getElementById('booking_date');
-const seatInfo = document.getElementById('seat-info');
-const payBtn = document.getElementById('payBtn');
-
-/* =====================================================
-   UPDATE SUMMARY
-===================================================== */
-function updateSummary() {
-  const adult = Number(adultInput.value || 0);
-  const child = Number(childInput.value || 0);
-
-  paxEl.textContent = adult + child;
-  amountEl.textContent = (adult * 49.9 + child * 39.9).toFixed(2);
+for (const [key,item] of Object.entries(buffet.tickets)) {
+  counts[key] = key==='adult' ? 1 : 0;
+  const row = document.createElement('div');
+  row.className = 'row';
+  const price = item.regular ? '<s>RM'+money(item.regular)+'</s> · <b>EB RM'+money(item.cents)+'</b>' :
+    item.cents ? 'RM'+money(item.cents) : '<b>PERCUMA</b>';
+  row.innerHTML = '<p>'+item.label+'<small>'+price+'</small></p><div class="controls"><button type="button" aria-label="Kurang '+item.label+'">−</button><output id="'+key+'"></output><button type="button" aria-label="Tambah '+item.label+'">+</button></div>';
+  byId('choices').append(row);
+  row.querySelectorAll('button').forEach((button,i)=>{
+    button.onclick = () => {
+      counts[key] += i ? 1 : -1;
+      render();
+    };
+  });
 }
-
-adultInput.addEventListener('input', updateSummary);
-childInput.addEventListener('input', updateSummary);
-
-updateSummary();
-
-/* =====================================================
-   LIVE SEAT AVAILABILITY
-===================================================== */
-dateInput.addEventListener('change', checkAvailability);
-
-async function checkAvailability() {
-  const selectedDate = dateInput.value;
-  if (!selectedDate) return;
-
-  try {
-    const res = await fetch(
-      `${API_BASE}/api/bookings/availability/${selectedDate}`
-    );
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      seatInfo.innerHTML = "";
-      return;
-    }
-
-    if (data.remaining <= 0) {
-      seatInfo.innerHTML =
-        `<span style="color:red;">Tarikh ini telah penuh (200 pax).</span>`;
-      payBtn.disabled = true;
-    } else {
-      seatInfo.innerHTML =
-        `<span style="color:green;">Baki ${data.remaining} pax lagi.</span>`;
-      payBtn.disabled = false;
-    }
-
-  } catch (err) {
-    console.error(err);
-    seatInfo.innerHTML = "";
+function render() {
+  const {pax,cents} = buffet.totals(counts);
+  const limit = remaining ?? buffet.limit;
+  for (const key of Object.keys(counts)) {
+    const out = byId(key);
+    out.value = counts[key];
+    out.previousElementSibling.disabled = busy || counts[key]===0;
+    out.nextElementSibling.disabled = busy || pax>=limit;
   }
+  byId('total_pax').textContent = pax;
+  byId('total_amount').textContent = money(cents);
+  error.textContent = !cents ? 'Pilih sekurang-kurangnya satu pax berbayar.' :
+    pax>limit ? 'Kurangkan jumlah pax atau pilih tarikh lain.' : '';
+  pay.disabled = busy || !cents || remaining===null || pax>limit;
+  pay.textContent = busy ? 'Memproses…' : 'Teruskan ke pembayaran';
 }
-
-/* =====================================================
-   SUBMIT BOOKING
-===================================================== */
-payBtn.addEventListener('click', submitBooking);
-
-async function submitBooking() {
-  const payload = {
-    customer_name: document.getElementById('customer_name').value.trim(),
-    phone: document.getElementById('phone').value.trim(),
-    booking_date: dateInput.value,
-    adult: Number(adultInput.value) || 0,
-    child: Number(childInput.value) || 0,
-    email: document.getElementById('email').value.trim()
-  };
-
-  try {
-    const res = await fetch(`${API_BASE}/api/bookings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      alert(data.error || "Gagal buat tempahan");
-      return;
-    }
-
-    localStorage.setItem('booking_id', data.booking_id);
-    window.location.href = 'payment.html';
-
-  } catch (err) {
-    console.error(err);
-    alert('Server tidak dapat dihubungi');
+async function checkDate() {
+  const id = ++request;
+  remaining = null;
+  render();
+  byId('date-text').textContent = date.value ? new Intl.DateTimeFormat('ms-MY',{
+    weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
+  }).format(new Date(date.value)) : 'Pilih tarikh';
+  if (!date.value || !date.validity.valid) {
+    seat.textContent = 'Pilih tarikh selepas hari ini';
+    return;
   }
+  seat.textContent = 'Menyemak baki pax…';
+  try {
+    const res = await fetch('/api/bookings/availability/'+date.value,{cache:'no-store'});
+    const data = await res.json();
+    if (id!==request) return;
+    if (!res.ok || !Number.isInteger(data.remaining)) throw new Error();
+    remaining = data.remaining;
+    seat.textContent = remaining ? 'Baki '+remaining+' pax' : 'Tarikh ini telah penuh';
+  } catch {
+    if (id!==request) return;
+    const retry = document.createElement('button');
+    retry.type='button';
+    retry.textContent='Semak baki semula';
+    retry.onclick=checkDate;
+    seat.replaceChildren(retry);
+  }
+  render();
 }
+date.min = new Date(Date.parse(buffet.today())+86400000).toISOString().slice(0,10);
+date.value = date.min;
+date.onchange = checkDate;
+date.onclick = () => {
+  try { date.showPicker?.(); } catch { /* Native picker remains available. */ }
+};
+window.addEventListener('pageshow',()=>{
+  busy = false;
+  checkDate();
+});
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (pay.disabled || busy) return;
+  const payload = {...Object.fromEntries(new FormData(form)),...counts,expected_cents:buffet.totals(counts).cents};
+  busy = true;
+  render();
+  try {
+    const res = await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await res.json();
+    if (!res.ok || !data.booking_id) throw new Error(data.error || 'Tempahan gagal.');
+    try { localStorage.setItem('booking_id',data.booking_id); } catch {}
+    location.assign('payment.html?booking_id='+encodeURIComponent(data.booking_id));
+  } catch (err) {
+    busy=false;
+    render();
+    error.textContent = err.message === 'Failed to fetch' ? 'Semak sambungan internet anda.' : err.message;
+  }
+};

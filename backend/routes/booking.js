@@ -1,197 +1,65 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
+const buffet = require('../public/js/buffet');
 
-const PRICE_ADULT = 49.9;
-const PRICE_CHILD = 39.9;
-const MAX_PAX_PER_DAY = 200;
+function validDay(day) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(day);
+  return Number.isFinite(+date) && date.toISOString().slice(0,10) === day;
+}
+async function availability(date) {
+  const result = await pool.query(
+    "SELECT COALESCE(SUM(total_pax),0) AS total FROM bookings WHERE booking_date=$1 AND payment_status='PAID'", [date]);
+  const used = Number(result.rows[0].total);
+  return { date, used, remaining: Math.max(0,buffet.limit-used) };
+}
+const insert = `INSERT INTO bookings
+  (booking_date, adult, child, total_pax, total_amount, email, customer_name, phone, payment_status, pax_details)
+  VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'PENDING',$9::jsonb) RETURNING id`;
 
-/**
- * =====================================================
- * CREATE BOOKING (STATUS = PENDING)
- * =====================================================
- */
-router.post('/', async (req, res) => {
-  try {
-    const {
-      booking_date,
-      adult,
-      child,
-      email,
-      customer_name,
-      phone
-    } = req.body;
+router.prepare = async () => {
+  // Existing bookings keep their original counts and amounts.
+  await pool.query('ALTER TABLE bookings ADD COLUMN IF NOT EXISTS pax_details jsonb');
+  await pool.query('EXPLAIN ' + insert, ['2030-01-01',1,0,1,'45.00','test@example.com','Test','0123456789','{}']);
+};
 
-    // Basic validation
-    if (!booking_date || !customer_name || !phone) {
-      return res.status(400).json({
-        error: 'Maklumat tidak lengkap'
-      });
-    }
-
-    // ✅ Validate date format
-    const parsedDate = new Date(booking_date);
-    if (isNaN(parsedDate.getTime())) {
-      return res.status(400).json({
-        error: 'Format tarikh tidak sah'
-      });
-    }
-
-    // 🚫 BLOCK BOOKING HARI INI
-    const today = new Date();
-    today.setHours(0,0,0,0);
-
-    const selectedDate = new Date(booking_date);
-    selectedDate.setHours(0,0,0,0);
-
-    if (selectedDate.getTime() === today.getTime()) {
-      return res.status(400).json({
-        error: "Tempahan untuk hari ini telah ditutup."
-      });
-    }
-
-    const adultNum = Number(adult) || 0;
-    const childNum = Number(child) || 0;
-    const total_pax = adultNum + childNum;
-
-    if (total_pax <= 0) {
-      return res.status(400).json({
-        error: 'Sila pilih sekurang-kurangnya 1 pax'
-      });
-    }
-
-    /**
-     * 🔥 CHECK LIMIT 200 PAX (PAID ONLY)
-     */
-    const existing = await pool.query(
-      `SELECT COALESCE(SUM(total_pax),0) AS total
-       FROM bookings
-       WHERE booking_date = $1
-       AND payment_status = 'PAID'`,
-      [booking_date]
-    );
-
-    const currentPaidPax = Number(existing.rows[0].total);
-    const remainingPax = MAX_PAX_PER_DAY - currentPaidPax;
-
-    if (remainingPax <= 0) {
-      return res.status(400).json({
-        error: 'Tarikh ini telah penuh (180 pax).'
-      });
-    }
-
-    if (total_pax > remainingPax) {
-      return res.status(400).json({
-        error: `Baki pax tinggal ${remainingPax} sahaja untuk tarikh ini.`
-      });
-    }
-
-    const total_amount =
-      (adultNum * PRICE_ADULT) +
-      (childNum * PRICE_CHILD);
-
-    // ✅ INSERT PENDING
-    const result = await pool.query(
-      `INSERT INTO bookings
-       (booking_date, adult, child, total_pax, total_amount, email, customer_name, phone, payment_status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'PENDING')
-       RETURNING id`,
-      [
-        booking_date,
-        adultNum,
-        childNum,
-        total_pax,
-        total_amount,
-        email,
-        customer_name,
-        phone
-      ]
-    );
-
-    return res.json({
-      booking_id: result.rows[0].id
-    });
-
-  } catch (err) {
-    console.error('CREATE BOOKING ERROR:', err);
-    return res.status(500).json({
-      error: 'Booking failed'
-    });
-  }
+router.get('/availability/:date', async (req,res) => {
+  if (!validDay(req.params.date)) return res.status(400).json({error:'Tarikh tidak sah.'});
+  res.set('Cache-Control','no-store').json(await availability(req.params.date));
 });
 
-
-/**
- * =====================================================
- * GET BOOKING BY ID
- * =====================================================
- */
-router.get('/:id', async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT 
-          id,
-          booking_date,
-          customer_name,
-          phone,
-          email,
-          total_amount,
-          total_pax,
-          payment_status,
-          bill_id
-       FROM bookings
-       WHERE id = $1`,
-      [req.params.id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Booking tidak dijumpai'
-      });
-    }
-
-    return res.json(result.rows[0]);
-
-  } catch (err) {
-    console.error('GET BOOKING ERROR:', err);
-    return res.status(500).json({
-      error: 'Server error'
-    });
-  }
+router.post('/', async (req,res) => {
+  const body = req.body || {};
+  const bad = error => res.status(400).json({error});
+  const {booking_date: date} = body;
+  if (!validDay(date) || date <= buffet.today()) return bad('Pilih tarikh selepas hari ini.');
+  const [name,phone,email] = ['customer_name','phone','email'].map(k =>
+    typeof body[k] === 'string' ? body[k].trim() : '');
+  if (!name || name.length>100 || !/^\+?[0-9 ()-]{8,22}$/.test(phone) ||
+      !/^\d{8,15}$/.test(phone.replace(/\D/g,'')) || email.length>150 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('Semak nama, nombor telefon dan emel.');
+  const counts = Object.fromEntries(Object.keys(buffet.tickets).map(k=>[k,body[k]===undefined?0:body[k]]));
+  const total = buffet.totals(counts);
+  if (!total || total.pax>buffet.limit || !total.cents) return bad('Pilih sekurang-kurangnya satu pax berbayar dan maksimum 200 pax.');
+  if (body.expected_cents !== undefined && body.expected_cents !== total.cents)
+    return res.status(409).json({error:'Harga telah berubah. Muat semula halaman.'});
+  const {remaining} = await availability(date);
+  if (total.pax>remaining) return bad('Baki '+remaining+' pax untuk tarikh ini.');
+  const {rows} = await pool.query(insert,[date,counts.adult,counts.child,total.pax,
+    (total.cents/100).toFixed(2),email,name,phone,counts]);
+  res.json({booking_id:rows[0].id});
 });
 
-/**
- * =====================================================
- * GET AVAILABLE PAX BY DATE
- * =====================================================
- */
-router.get('/availability/:date', async (req, res) => {
-  try {
-    const { date } = req.params;
-
-    const MAX_PAX_PER_DAY = 200;
-
-    const result = await pool.query(
-      `SELECT COALESCE(SUM(total_pax),0) AS total
-       FROM bookings
-       WHERE booking_date = $1
-       AND payment_status = 'PAID'`,
-      [date]
-    );
-
-    const used = Number(result.rows[0].total);
-    const remaining = MAX_PAX_PER_DAY - used;
-
-    return res.json({
-      date,
-      used,
-      remaining: remaining < 0 ? 0 : remaining
-    });
-
-  } catch (err) {
-    console.error('AVAILABILITY ERROR:', err);
-    return res.status(500).json({ error: 'Server error' });
-  }
+router.get('/:id', async (req,res) => {
+  const {rows} = await pool.query(`SELECT id, to_char(booking_date,'YYYY-MM-DD') AS booking_date,
+    customer_name, phone, total_amount, total_pax, payment_status, pax_details
+    FROM bookings WHERE id=$1`,[req.params.id]);
+  if (!rows.length) return res.status(404).json({error:'Booking tidak dijumpai'});
+  res.set('Cache-Control','no-store').json(rows[0]);
 });
-
+router.use((err,req,res,next)=>{
+  console.error('Booking operation failed',err.code);
+  res.status(500).json({error:'Tempahan tidak dapat diproses. Sila cuba lagi.'});
+});
 module.exports = router;

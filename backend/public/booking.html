@@ -1,54 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Booking</title>
-  <link rel="stylesheet" href="css/booking.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempahan anda | Kopi Tenggek Larkin</title>
+<link rel="stylesheet" href="css/clay.css">
+<script defer src="js/buffet.js"></script>
+<script defer src="js/booking.js?v=clay1"></script>
 </head>
-
 <body>
-<div class="hero">
-  <div class="overlay"></div>
-
-  <div class="booking-container">
-    <h2>BUTIRAN TEMPAHAN</h2>
-
-    <label>Nama Pelanggan</label>
-    <input id="customer_name" type="text" placeholder="Nama penuh">
-
-    <label>No Telefon</label>
-    <input id="phone" type="tel" placeholder="0123456789">
-
-    <label>Tarikh</label>
-    <input type="date" id="booking_date">
-    
-    <!-- 🔥 TAMBAHAN LIVE SEAT INFO -->
-    <p id="seat-info" style="margin-top:8px;font-weight:bold;"></p>
-
-
-    <label>Dewasa (RM49.90)</label>
-    <input type="number" id="adult" value="1" min="0" inputmode="numeric">
-
-    <label>Kanak-kanak / OKU / Warga Emas (RM39.90)</label>
-    <input type="number" id="child" value="0" min="0" inputmode="numeric">
-
-    <label>Email(WAJIB DIISI‼️)</label>
-    <input id="email" type="email" placeholder="email@example.com">
-
-    <div class="summary">
-      Jumlah Pax: <span id="total_pax">1</span>
-    </div>
-
-    <div class="summary">
-      Total: RM <span id="total_amount">49.90</span>
-    </div>
-
-    <button type="button" id="payBtn">PEMBAYARAN</button>
-  </div>
-</div>
-
-<!-- 🔥 WAJIB DEFER -->
-<script src="js/booking.js" defer></script>
+<main>
+  <header>
+    <a href="./">Kopi Tenggek Larkin</a>
+    <h1>Tempahan anda</h1>
+    <p id="seat-info" role="status">Menyemak baki pax…</p>
+  </header>
+  <form id="booking">
+    <section class="details">
+      <h2>Maklumat pelanggan</h2>
+      <input name="customer_name" aria-label="Nama penuh" placeholder="Nama penuh" autocomplete="name" maxlength="100" required>
+      <input name="phone" aria-label="No telefon" type="tel" placeholder="No telefon" autocomplete="tel" maxlength="22" required>
+      <input name="email" aria-label="Emel" placeholder="Emel (wajib diisi)" type="email" autocomplete="email" maxlength="150" required>
+      <label for="booking_date">Tarikh lawatan</label>
+      <div class="date"><span id="date-text"></span><span aria-hidden="true">▾</span>
+        <input id="booking_date" name="booking_date" type="date" required>
+      </div>
+    </section>
+    <section class="tickets">
+      <h2>Pilih jumlah pax</h2>
+      <div id="choices"></div>
+    </section>
+    <footer>
+      <div class="summary" aria-live="polite"><span>Jumlah pax: <b id="total_pax">1</b></span><strong>RM <span id="total_amount">45.00</span></strong></div>
+      <p id="error" role="alert"></p>
+      <button type="submit" id="payBtn" disabled>Teruskan ke pembayaran</button>
+    </footer>
+  </form>
+</main>
 </body>
 </html>

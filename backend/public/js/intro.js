@@ -18,14 +18,31 @@
   }
   skip.onclick = finish;
   intro.oncancel = event => { event.preventDefault(); finish(); };
-  video.onended = video.onerror = finish;
+  function fallback() {
+    if (!enter.disabled || intro.classList.contains('leaving') || intro.classList.contains('fallback')) return;
+    clearTimeout(timeout);
+    video.pause();
+    intro.classList.add('fallback');
+    for (const side of ['left','right']) {
+      const panel = document.createElement('div');
+      panel.className = 'panel ' + side;
+      intro.prepend(panel);
+    }
+    timeout = setTimeout(finish,2000);
+  }
+  video.onended = finish;
+  video.onerror = fallback;
+  video.onplaying = () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(finish,10000);
+  };
   enter.onclick = () => {
     if (reduced) return finish();
     enter.disabled = true;
     skip.focus({preventScroll:true});
     intro.classList.add('playing');
-    timeout = setTimeout(finish, 12000);
-    video.play().catch(finish);
+    timeout = setTimeout(fallback, 4000);
+    video.play().catch(fallback);
   };
   intro.showModal();
   if (!reduced) {

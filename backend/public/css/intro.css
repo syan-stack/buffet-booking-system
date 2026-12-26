@@ -47,3 +47,26 @@
 @keyframes floatEmber {0% {transform:translateY(6vh)} 40% {opacity:.85} 100% {transform:translate(15px,-14vh);opacity:0}}
 @keyframes pulseSeal {50% {box-shadow:0 0 0 9px #b980332e,0 4px 14px #421e1152}}
 @media(prefers-reduced-motion:reduce){#intro .embers,#intro .hint{display:none}#intro .seal{animation:none}#intro{transition:none}}
+@media (min-width: 768px) and (hover: hover), (min-width: 1024px) {
+  #intro::before { display:none }
+  #intro video { width:100%; height:100%; object-fit:fill; mask-image:none }
+  #intro .greeting {font-size:clamp(16px,2.8dvh,34px)}
+  #intro .hint {font-size:clamp(12px,1.8dvh,18px)}
+}
+@media (pointer:coarse) and (max-width:1023px), (max-width:767px) {
+  #intro {height:100vh;height:100dvh;touch-action:manipulation}
+  #intro .enter, #intro .skip {-webkit-tap-highlight-color:transparent}
+  #intro .seal {width:clamp(52px,15vw,68px);height:clamp(52px,15vw,68px)}
+  #intro .skip {right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}
+  #intro.playing .enter {transition-duration:.45s}
+  #intro.playing .seal {animation:unlock .42s ease-out forwards}
+  @keyframes unlock {to{transform:translate(-50%,-50%) scale(1.4) rotate(-12deg)}}
+}
+#intro.fallback {background:transparent}
+#intro.fallback::before,#intro.fallback video {display:none}
+#intro .panel {
+  position:absolute;inset:0;background:#312416 url('../images/langsir.jpg') center/100% 100% no-repeat;
+  clip-path:inset(0 50% 0 0);animation:openPanel 2s cubic-bezier(.6,0,.2,1) forwards;
+}
+#intro .panel.right {clip-path:inset(0 0 0 50%);--slide:51%}
+@keyframes openPanel {to{transform:translateX(var(--slide,-51%))}}

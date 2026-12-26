@@ -49,6 +49,9 @@ app.get('/health', (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`Backend running on port ${PORT}`);
+bookingRoutes.prepare().then(() => {
+  app.listen(PORT, () => console.log('Backend ready on port',PORT));
+}).catch(err => {
+  console.error('Booking schema check failed',err.code);
+  process.exit(1);
 });
