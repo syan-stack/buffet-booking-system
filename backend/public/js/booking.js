@@ -44,11 +44,8 @@ async function checkDate() {
   const id = ++request;
   remaining = null;
   render();
-  byId('date-text').textContent = date.value ? new Intl.DateTimeFormat('ms-MY',{
-    weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
-  }).format(new Date(date.value)) : 'Pilih tarikh';
   if (!date.value || !date.validity.valid) {
-    seat.textContent = 'Pilih tarikh selepas hari ini';
+    seat.textContent = date.disabled ? 'Tempahan Ramadan 2027 telah ditutup.' : 'Pilih tarikh lawatan';
     return;
   }
   seat.textContent = 'Menyemak baki pax…';
@@ -69,14 +66,23 @@ async function checkDate() {
   }
   render();
 }
-date.min = new Date(Date.parse(buffet.today())+86400000).toISOString().slice(0,10);
-date.value = date.min;
+const formatter = new Intl.DateTimeFormat('ms-MY',{
+  weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
+});
+function populateDates() {
+  const previous = date.value;
+  date.replaceChildren();
+  for (const day of buffet.ramadanDates) {
+    if (buffet.canBook(day)) date.add(new Option(formatter.format(new Date(day)),day));
+  }
+  date.disabled = date.options.length === 0;
+  if (date.disabled) date.add(new Option('Tiada tarikh tersedia',''));
+  else if (buffet.canBook(previous)) date.value = previous;
+}
 date.onchange = checkDate;
-date.onclick = () => {
-  try { date.showPicker?.(); } catch { /* Native picker remains available. */ }
-};
 window.addEventListener('pageshow',()=>{
   busy = false;
+  populateDates();
   checkDate();
 });
 form.onsubmit = async event => {

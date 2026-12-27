@@ -1,23 +1,10 @@
 #intro {
   position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
   width: 100%; height: 100%; max-width: none; max-height: none;
-  overflow: hidden; background: #312416; color: #fff5dc;
+  overflow: hidden; background: transparent; color: #fff5dc;
   transition: opacity .5s ease;
 }
 #intro::backdrop { background: transparent }
-#intro::before {
-  content: ""; position: absolute; inset: -4%;
-  background: linear-gradient(#25170666,#170f07ad),url('../images/langsir.jpg') center/cover;
-  filter: blur(24px);
-}
-#intro video {
-  position: absolute; inset: 0; margin: auto; width: min(100vw,56.25dvh); height: 100%;
-  object-fit: contain; mask-image: linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);
-}
-@media(max-aspect-ratio:9/16) {
-  #intro video { width: 100%; object-fit: cover; mask-image: none }
-}
-@media(max-aspect-ratio: 1/2) { #intro video {object-fit: contain} }
 #intro button { color: inherit; border: none; cursor: pointer }
 #intro button:focus-visible { outline: 3px solid #eebd60; outline-offset: -4px }
 #intro .enter {
@@ -47,12 +34,6 @@
 @keyframes floatEmber {0% {transform:translateY(6vh)} 40% {opacity:.85} 100% {transform:translate(15px,-14vh);opacity:0}}
 @keyframes pulseSeal {50% {box-shadow:0 0 0 9px #b980332e,0 4px 14px #421e1152}}
 @media(prefers-reduced-motion:reduce){#intro .embers,#intro .hint{display:none}#intro .seal{animation:none}#intro{transition:none}}
-@media (min-width: 768px) and (hover: hover), (min-width: 1024px) {
-  #intro::before { display:none }
-  #intro video { width:100%; height:100%; object-fit:fill; mask-image:none }
-  #intro .greeting {font-size:clamp(16px,2.8dvh,34px)}
-  #intro .hint {font-size:clamp(12px,1.8dvh,18px)}
-}
 @media (pointer:coarse) and (max-width:1023px), (max-width:767px) {
   #intro {height:100vh;height:100dvh;touch-action:manipulation}
   #intro .enter, #intro .skip {-webkit-tap-highlight-color:transparent}
@@ -62,19 +43,8 @@
   #intro.playing .seal {animation:unlock .42s ease-out forwards}
   @keyframes unlock {to{transform:translate(-50%,-50%) scale(1.4) rotate(-12deg)}}
 }
-#intro.fallback {background:transparent}
-#intro.fallback::before,#intro.fallback video {display:none}
-#intro .panel {
-  position:absolute;inset:0;background:#312416 url('../images/langsir.jpg') center/100% 100% no-repeat;
-  clip-path:inset(0 50% 0 0);animation:openPanel 2s cubic-bezier(.6,0,.2,1) forwards;
-}
-#intro .panel.right {clip-path:inset(0 0 0 50%);--slide:51%}
-@keyframes openPanel {to{transform:translateX(var(--slide,-51%))}}
-/* Scalable pleated curtains on wide screens. */
-#intro.wide {background:transparent}
-#intro.wide::before,#intro.wide video {display:none}
-#intro.wide .drape {
-  position:absolute;top:0;bottom:0;width:50.1%;
+#intro .drape {
+  position:absolute;top:0;bottom:0;width:50.1%;will-change:transform;
   background:linear-gradient(#60301244,transparent 21%,transparent 78%,#66351238),
     repeating-linear-gradient(90deg,#ad8962 0,#e0c8a7 2%,#fff9e9 5%,#f7ead2 9%,#ceaf86 12.5%);
   border-inline-end:3px solid #ba8a46;
@@ -83,16 +53,32 @@
 }
 .drape::after,.drape::before{content:"";position:absolute;inset:0 0 auto;height:13%;background:url(../images/batik.svg) center/auto 110%;border-bottom:5px double #ad8046;opacity:.75}
 .drape::after{top:auto;bottom:2%;border-top:1px solid #ad8046}
-#intro.wide .right{right:0;transform:scaleX(-1);transform-origin:center}
-#intro.wide .greeting{top:33%;color:#532e19;text-shadow:0 1px #fff}
-#intro.wide .seal{width:max(60px,10vmin);height:max(60px,10vmin)}
-#intro.wide .seal svg{width:42%;height:auto}
-#intro.wide.playing .drape {animation:drawCurtain 4.6s cubic-bezier(.58,.03,.2,1) forwards}
-#intro.wide.playing .right{animation-name:drawRight}
+#intro .left{left:0}
+#intro .right{right:0;transform:scaleX(-1);transform-origin:center}
+#intro .greeting{top:33%;color:#532e19;text-shadow:0 1px #fff}
+#intro .seal{width:max(60px,10vmin);height:max(60px,10vmin)}
+#intro .seal svg{width:42%;height:auto}
+#intro.playing .drape {animation:drawCurtain 4.6s cubic-bezier(.58,.03,.2,1) forwards}
+#intro.playing .right{animation-name:drawRight}
 @keyframes drawCurtain{0%{transform:scaleX(1)}55%{transform:scaleX(.27) skewY(4deg)}100%{transform:scaleX(0)}}
 @keyframes drawRight{0%{transform:scaleX(-1)}55%{transform:translateX(36.5%) scaleX(-.27) skewY(4deg)}100%{transform:translateX(50%) scaleX(0)}}
 @media(min-width:1920px){
-  #intro.wide .greeting{font-size:2.5vmin}
-  #intro.wide .hint{font-size:1.6vmin}
-  #intro.wide .skip{width:5vmin;height:5vmin;font-size:3vmin;right:2vmin;top:2vmin}
+  #intro .greeting{font-size:2.5vmin}
+  #intro .hint{font-size:1.6vmin}
+  #intro .skip{width:5vmin;height:5vmin;font-size:3vmin;right:2vmin;top:2vmin}
+}
+
+#intro {height:100dvh;touch-action:manipulation}
+#intro .greeting {font-size:clamp(17px,2.8dvh,48px)}
+#intro .hint {font-size:clamp(12px,1.8dvh,30px)}
+@media(max-width:767px){
+  #intro .seal{width:clamp(54px,16vw,70px);height:clamp(54px,16vw,70px)}
+  #intro .greeting{font-size:clamp(16px,5vw,24px);top:32%}
+  #intro .drape{background-size:100% 100%,200% 100%}
+  .drape::before,.drape::after{background-size:auto 85%;background-repeat:repeat-x}
+}
+@media(max-height:500px){
+  #intro .greeting{top:27%;font-size:14px}
+  #intro .seal{width:46px;height:46px;top:53%}
+  #intro .hint{top:70%;font-size:11px}
 }

@@ -2,6 +2,10 @@ const assert=require('node:assert/strict');
 const app=require('express')();
 const db=require('./config/db');
 const axios=require('axios');
+const buffet=require('./public/js/buffet');
+buffet.today=()=> '2027-01-01';
+assert.equal(buffet.ramadanDates.length,30);
+assert.equal(buffet.ramadanDates.at(-1),'2027-03-09');
 const router=require('./routes/booking');
 let used=0, saved, billed;
 db.query=async(sql,params)=>{
@@ -18,9 +22,17 @@ app.use('/api/payment',require('./routes/payment'));
 const server=app.listen(0,'127.0.0.1',async()=>{
  try {
   const base='http://127.0.0.1:'+server.address().port;
-  const body={booking_date:'2099-04-01',adult:1,infant:1,senior:1,child:1,oku:1,customer_name:'Test',phone:'0123456789',email:'test@example.com'};
+  const body={booking_date:'2027-02-08',adult:1,infant:1,senior:1,child:1,oku:1,customer_name:'Test',phone:'0123456789',email:'test@example.com'};
   const post=(over,path='/api/bookings')=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...over})});
   for(const invalid of [{adult:-1},{senior:1.5},{email:''},{booking_date:'2023-04-01'},{booking_date:'2099-02-30'},{infant:199},{adult:0,child:0,senior:0,oku:0},{adult:'1'}]) assert.equal((await post(invalid)).status,400);
+  for (const date of ['2027-02-07','2027-03-10','2027-02-29']) {
+    assert.equal((await post({booking_date:date})).status,400);
+    assert.equal((await fetch(base+'/api/bookings/availability/'+date)).status,400);
+  }
+  assert.equal((await post({booking_date:'2027-03-09'})).status,200);
+  buffet.today=()=> '2027-02-08';
+  assert.equal((await post({})).status,400);
+  buffet.today=()=> '2027-01-01';
   used=196;assert.equal((await post({})).status,400);
   used=195;assert.equal((await post({expected_cents:1})).status,409);
   assert.equal((await post({total_amount:1})).status,200);

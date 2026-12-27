@@ -4,11 +4,6 @@ const pool = require('../config/db');
 const {summary} = require('../pricing');
 const buffet = require('../public/js/buffet');
 
-function validDay(day) {
-  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
-  const date = new Date(day);
-  return Number.isFinite(+date) && date.toISOString().slice(0,10) === day;
-}
 async function availability(date) {
   const result = await pool.query(
     "SELECT COALESCE(SUM(total_pax),0) AS total FROM bookings WHERE booking_date=$1 AND payment_status='PAID'", [date]);
@@ -26,7 +21,7 @@ router.prepare = async () => {
 };
 
 router.get('/availability/:date', async (req,res) => {
-  if (!validDay(req.params.date)) return res.status(400).json({error:'Tarikh tidak sah.'});
+  if (!buffet.canBook(req.params.date)) return res.status(400).json({error:'Tarikh tidak sah.'});
   res.set('Cache-Control','no-store').json(await availability(req.params.date));
 });
 
@@ -34,7 +29,7 @@ router.post('/', async (req,res) => {
   const body = req.body || {};
   const bad = error => res.status(400).json({error});
   const {booking_date: date} = body;
-  if (!validDay(date) || date <= buffet.today()) return bad('Pilih tarikh selepas hari ini.');
+  if (!buffet.canBook(date)) return bad('Pilih tarikh Ramadan 2027 selepas hari ini.');
   const [name,phone,email] = ['customer_name','phone','email'].map(k =>
     typeof body[k] === 'string' ? body[k].trim() : '');
   if (!name || name.length>100 || !/^\+?[0-9 ()-]{8,22}$/.test(phone) ||

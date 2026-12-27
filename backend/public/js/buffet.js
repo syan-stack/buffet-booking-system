@@ -1,6 +1,12 @@
 'use strict';
 const buffet = {
   limit: 200,
+  // JAKIM 1448H, Malaysia. End excludes 1 Syawal.
+  ramadanDates: Array.from({length:30}, (_,i) =>
+    new Date(Date.UTC(2027,1,8+i)).toISOString().slice(0,10)),
+  canBook(day) {
+    return this.ramadanDates.includes(day) && day > this.today();
+  },
   tickets: {
     adult:  {label:'Dewasa', cents:4500, regular:4990},
     senior: {label:'Warga emas (>60 tahun)', cents:4590},

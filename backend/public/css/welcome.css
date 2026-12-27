@@ -22,8 +22,8 @@ body{background:#382316;font-family:Arial,sans-serif}
 .motto,nav p{text-transform:uppercase;letter-spacing:.19em;white-space:nowrap}
 .motto{top:49%;font: min(3.75cqw,3cqh) Georgia,serif}
 .booking{
-  top:59%;width:min(70cqw,53cqh);padding:1.1em .45em;border-radius:.85em;
-  font-size:min(4.1cqw,2.8cqh);text-transform:uppercase;letter-spacing:.045em;font-weight:bold;
+  top:59%;width:min(73cqw,55cqh);padding:1.1em .45em;border-radius:.85em;
+  font-size:min(3.35cqw,2.28cqh);text-transform:uppercase;letter-spacing:.045em;font-weight:bold;
   background:linear-gradient(135deg,#946f53,#71513c);color:#fff8e9;
   box-shadow:0 .5em 1em #51301a26,inset 0 0 0 1px #edc99d77
 }
