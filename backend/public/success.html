@@ -1,149 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Tempahan Berjaya</title>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      height: 100vh;
-      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
-                  url('images/kopi-tenggek.jpg') no-repeat center center/cover;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .success-box {
-      background: #ffffff;
-      width: 100%;
-      max-width: 500px;
-      padding: 40px 30px;
-      border-radius: 15px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-
-    h1 {
-      font-size: 28px;
-      margin-bottom: 15px;
-    }
-
-    .warning {
-      color: #e53935;
-      font-weight: bold;
-      margin-bottom: 25px;
-    }
-
-    .receipt {
-      text-align: left;
-      margin-top: 20px;
-      line-height: 1.8;
-      font-size: 18px;
-    }
-
-    .receipt strong {
-      display: inline-block;
-      width: 140px;
-    }
-
-    .paid {
-      color: #2ecc71;
-      font-weight: bold;
-    }
-
-    .btn-home {
-      margin-top: 30px;
-      display: inline-block;
-      padding: 12px 25px;
-      background: #000;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 8px;
-      transition: 0.3s;
-    }
-
-    .btn-home:hover {
-      background: #333;
-    }
-
-    /* Mobile */
-    @media(max-width: 480px){
-      .success-box {
-        padding: 30px 20px;
-      }
-
-      h1 {
-        font-size: 22px;
-      }
-
-      .receipt {
-        font-size: 16px;
-      }
-
-      .receipt strong {
-        width: 110px;
-      }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menyemak tempahan | Kopi Tenggek</title>
+  <link rel="stylesheet" href="css/clay.css">
+  <link rel="stylesheet" href="css/screen.css">
+  <link rel="stylesheet" href="css/outcome.css">
+  <script defer src="js/payment-processing.js?v=4"></script>
 </head>
-
 <body>
-
-  <div class="success-box" hidden>
-    <h1>TEMPAHAN BERJAYA</h1>
-    <div class="warning">
-      ‼️ Sila screenshot sebagai bukti tempahan ‼️
-    </div>
-
-    <div class="receipt">
-      <p><strong>Nama:</strong> <span id="name">-</span></p>
-      <p><strong>ID Tempahan:</strong> <span id="bookingId">-</span></p>
-      <p><strong>Tarikh:</strong> <span id="date">-</span></p>
-      <p><strong>Status:</strong> <span class="paid">PAID</span></p>
-    </div>
-
-    <a href="index.html" class="btn-home">Kembali ke Laman Utama</a>
-  </div>
-
-<script>
-const API_BASE = window.location.origin;
-
-const params = new URLSearchParams(window.location.search);
-const bookingId = params.get("booking_id");
-
-if (!bookingId) {
-  document.body.innerHTML = "<h2 style='color:white'>Booking ID tidak dijumpai.</h2>";
-} else {
-  fetch(`${API_BASE}/api/bookings/${bookingId}`)
-    .then(res => res.json())
-    .then(data => {
-      if (data.payment_status !== 'PAID') throw new Error('Unconfirmed');
-      document.querySelector('.success-box').hidden = false;
-      document.getElementById("name").textContent =
-        data.customer_name;
-
-      document.getElementById("bookingId").textContent =
-        data.id;
-
-      document.getElementById("date").textContent =
-        data.booking_date.split("T")[0];
-    })
-    .catch(() => {
-      document.body.innerHTML =
-        "<h2 style='color:white'>Status bayaran belum dapat disahkan.</h2>";
-    });
-}
-</script>
-
+<main>
+  <header><a href="./">Kopi Tenggek Larkin</a></header>
+  <section class="pending" aria-live="polite">
+    <svg class="symbol" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"/></svg>
+    <h1>Menyemak tempahan</h1>
+    <p>Sila tunggu sebentar.</p>
+    <dl hidden></dl>
+    <a class="action" href="./">Kembali ke laman utama</a>
+  </section>
+</main>
 </body>
 </html>

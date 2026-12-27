@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 60" fill="#f1ca81">
+<path d="M59 4A27 27 0 1 0 91 37A26 26 0 0 1 59 4Z"/>
+<path id="s" d="M77 3L79 13L88 15L79 17L77 27L75 17L66 15L75 13Z"/>
+<use href="#s" transform="translate(46 18) scale(.7)"/><use href="#s" transform="translate(-5 27) scale(.4)"/><use href="#s" transform="translate(74 34) scale(.45)"/>
+</svg>

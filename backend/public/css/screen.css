@@ -1,0 +1,57 @@
+/* Full-bleed layout and proportional type at large viewport sizes. */
+html{font-size:clamp(16px,min(1.23vw,2.02vh),40px)}
+body{
+  display:grid;place-items:center;min-height:100vh;min-height:100dvh;
+  padding: max(1rem,env(safe-area-inset-top)) clamp(.75rem,4vw,5rem) max(1rem,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at top,#fffaf2 0%,#f6e9db 58%,#ead4bd);
+  color:#4e3728;font-size:1rem
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:url(../images/batik.svg) center/10rem;opacity:.065}
+main,body main{position:relative;width:100%;max-width:40rem;background:none;padding:0;border-radius:0}
+header{margin:0 0 1.35rem}
+header:before{content:"";display:block;width:5rem;height:2rem;margin:0 auto .45rem;background:url(../images/moon.svg) center/contain no-repeat;filter:brightness(.72)}
+header a{font-size:.78rem;letter-spacing:.23em;color:#886345}
+h1{font:normal 2.25rem/1.13 Georgia,serif;letter-spacing:-.035em;margin:.32rem 0 .45rem}
+h2{font-size:1.05rem;margin-bottom:.55rem}
+section,footer{padding:1.25rem;border-radius:1.55rem;box-shadow:0 .4rem 1.2rem #65412614,inset 0 0 0 1px #fff6}
+input,.date{height:3.1rem;padding:0 1rem;border-radius:1.15rem}
+form,#receipt:not([hidden]){gap:1rem}
+.details{gap:.68rem}
+.row{padding:.65rem 0;min-height:4rem}
+.row p,body .line,body dl>div{font-size:.96rem}
+small,body .line small,label,.summary,body .back{font-size:.87rem}
+.controls button{width:2.75rem;height:2.75rem;font-size:1.4rem;border-radius:.9rem}
+output{min-width:2.4rem}
+#payBtn{min-height:3.35rem;border-radius:1.1rem;padding:.6rem}
+.summary strong{font-size:1.65rem}
+button:not(:disabled):hover{filter:brightness(.96)}
+body .promo{font-size:.7rem;border-radius:1rem;padding:.18rem .45rem}
+body dl>div,body .line{padding:.55rem 0}
+body .line small{margin-top:.25rem}
+body .back{padding:1rem 0 0}
+#error:not(:empty){font-size:.9rem}
+@media(min-width:900px){
+  body main{max-width:74rem}
+  body form,body #receipt:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.35rem}
+  section{padding:1.5rem 1.7rem}
+  body dl:not(.costs) dd{font-size:1.08rem}
+  footer{gap:1.5rem;padding:1.1rem 1.7rem}
+  .summary strong{font-size:1.9rem}
+  body:after{content:"";position:fixed;inset:.65rem;pointer-events:none;border:1px solid #98622d40;border-radius:1.3rem}
+}
+@media(max-width:540px){
+  section,footer{padding:1rem}
+  .controls button{width:clamp(34px,10vw,44px)}
+  output{min-width:8vw}
+  h1{font-size:2rem}
+  .row p,body .line,body dl>div{font-size:.88rem}
+  small{font-size:.78rem}
+  .summary strong{font-size:1.43rem}
+}
+@media(max-height:760px) and (min-width:900px){
+  header:before{display:none}
+  header{margin-bottom:.9rem}
+  section{padding:1rem 1.35rem}
+  .row{padding:.45rem 0;min-height:3.6rem}
+  body form{gap:1rem}
+}

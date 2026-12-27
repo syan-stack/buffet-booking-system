@@ -5,6 +5,15 @@
   const enter = intro.querySelector('.enter');
   const skip = intro.querySelector('.skip');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width:768px) and (hover:hover), (min-width:1024px)').matches;
+  if (wide) {
+    intro.classList.add('wide');
+    for (const side of ['right','left']) {
+      const panel = document.createElement('div');
+      panel.className = 'drape ' + side;
+      intro.prepend(panel);
+    }
+  }
   let timeout;
   function finish() {
     if (intro.classList.contains('leaving')) return;
@@ -47,6 +56,10 @@
     enter.disabled = true;
     skip.focus({preventScroll:true});
     intro.classList.add('playing');
+    if (wide) {
+      timeout = setTimeout(finish,4500);
+      return;
+    }
     timeout = setTimeout(fallback, 4000);
     video.muted = true;
     video.playsInline = true;
@@ -61,6 +74,7 @@
       spark.style.cssText = 'left:'+Math.random()*100+'%;top:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s';
       intro.querySelector('.embers').append(spark);
     }
+    if (wide) return;
     video.preload = 'auto';
     video.src = 'langsir.mp4';
   }

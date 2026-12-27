@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" stroke="#bb904f" stroke-width="1.2">
+<defs>
+<g id="sprig"><path d="M0 0Q-27-23 0-67Q27-23 0 0M0 0V-50M0-14Q-25-7-26-32Q-10-32 0-14M0-14Q25-7 26-32Q10-32 0-14"/><path fill="#bb904f" d="M0-44Q-9-33 0-21Q9-33 0-44Z"/><circle cy="-74" r="2"/></g>
+<g id="pair"><use href="#sprig"/><use href="#sprig" transform="rotate(45)"/></g>
+</defs>
+<g transform="translate(80 80)"><use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/><circle r="9" fill="#bb904f"/><circle r="15"/></g>
+<path d="M0 18L18 0M142 0L160 18M160 142L142 160M18 160L0 142"/>
+</svg>

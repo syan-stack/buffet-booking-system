@@ -70,3 +70,29 @@
 }
 #intro .panel.right {clip-path:inset(0 0 0 50%);--slide:51%}
 @keyframes openPanel {to{transform:translateX(var(--slide,-51%))}}
+/* Scalable pleated curtains on wide screens. */
+#intro.wide {background:transparent}
+#intro.wide::before,#intro.wide video {display:none}
+#intro.wide .drape {
+  position:absolute;top:0;bottom:0;width:50.1%;
+  background:linear-gradient(#60301244,transparent 21%,transparent 78%,#66351238),
+    repeating-linear-gradient(90deg,#ad8962 0,#e0c8a7 2%,#fff9e9 5%,#f7ead2 9%,#ceaf86 12.5%);
+  border-inline-end:3px solid #ba8a46;
+  box-shadow:0 0 3vw #24150966;
+  transform-origin:left center;
+}
+.drape::after,.drape::before{content:"";position:absolute;inset:0 0 auto;height:13%;background:url(../images/batik.svg) center/auto 110%;border-bottom:5px double #ad8046;opacity:.75}
+.drape::after{top:auto;bottom:2%;border-top:1px solid #ad8046}
+#intro.wide .right{right:0;transform:scaleX(-1);transform-origin:center}
+#intro.wide .greeting{top:33%;color:#532e19;text-shadow:0 1px #fff}
+#intro.wide .seal{width:max(60px,10vmin);height:max(60px,10vmin)}
+#intro.wide .seal svg{width:42%;height:auto}
+#intro.wide.playing .drape {animation:drawCurtain 4.6s cubic-bezier(.58,.03,.2,1) forwards}
+#intro.wide.playing .right{animation-name:drawRight}
+@keyframes drawCurtain{0%{transform:scaleX(1)}55%{transform:scaleX(.27) skewY(4deg)}100%{transform:scaleX(0)}}
+@keyframes drawRight{0%{transform:scaleX(-1)}55%{transform:translateX(36.5%) scaleX(-.27) skewY(4deg)}100%{transform:translateX(50%) scaleX(0)}}
+@media(min-width:1920px){
+  #intro.wide .greeting{font-size:2.5vmin}
+  #intro.wide .hint{font-size:1.6vmin}
+  #intro.wide .skip{width:5vmin;height:5vmin;font-size:3vmin;right:2vmin;top:2vmin}
+}
