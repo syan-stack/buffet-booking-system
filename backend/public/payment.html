@@ -1,33 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Payment | Kopi Tenggek</title>
-  <link rel="stylesheet" href="css/booking.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semak bayaran | Kopi Tenggek Larkin</title>
+  <link rel="stylesheet" href="css/clay.css">
+  <link rel="stylesheet" href="css/payment.css">
+  <script src="js/payment.js?v=clay2" defer></script>
 </head>
-
 <body>
-<div class="hero">
-  <div class="overlay"></div>
-
-  <div class="booking-container">
-    <h2>MAKLUMAT TEMPAHAN</h2>
-
-    <p><strong>Nama:</strong> <span id="name"></span></p>
-    <p><strong>Telefon:</strong> <span id="phone"></span></p>
-    <p><strong>Tarikh:</strong> <span id="date"></span></p>
-    <p><strong>Jumlah Pax:</strong> <span id="pax"></span></p>
-
-    <p id="details"></p><p>Caj transaksi: RM <span id="fee">1.60</span></p>
-    <p><strong>Jumlah Bayaran: RM <span id="amount"></span></strong></p>
-
-    <button id="payBtn" disabled>SAHKAN BAYARAN</button>
+<main>
+  <header>
+    <a href="./">Kopi Tenggek Larkin</a>
+    <h1>Semak bayaran</h1>
+    <p id="status" role="status">Memuatkan tempahan…</p>
+  </header>
+  <div id="receipt" hidden>
+    <section>
+      <h2>Maklumat tempahan</h2>
+      <dl>
+        <div><dt>Nama</dt><dd id="name"></dd></div>
+        <div><dt>No telefon</dt><dd id="phone"></dd></div>
+        <div><dt>Tarikh lawatan</dt><dd id="date"></dd></div>
+        <div><dt>Jumlah pax</dt><dd id="pax"></dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>Pecahan harga</h2>
+      <div id="items"></div>
+      <dl class="costs">
+        <div><dt>Jumlah buffet</dt><dd id="subtotal"></dd></div>
+        <div><dt>Caj transaksi</dt><dd id="fee"></dd></div>
+      </dl>
+    </section>
+    <footer>
+      <div class="summary"><span>Jumlah bayaran</span><strong id="total"></strong></div>
+      <button type="button" id="payBtn" disabled>Bayar melalui Billplz</button>
+      <p id="error" role="alert"></p>
+    </footer>
   </div>
-</div>
-
-<!-- 🔥 WAJIB DEFER -->
-<script src="js/buffet.js" defer></script>
-<script src="js/payment.js?v=clay1" defer></script>
+  <a class="back" href="booking.html">← Kembali ke tempahan</a>
+</main>
 </body>
 </html>

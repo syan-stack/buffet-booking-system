@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
+const {summary} = require('../pricing');
 const buffet = require('../public/js/buffet');
 
 function validDay(day) {
@@ -56,7 +57,7 @@ router.get('/:id', async (req,res) => {
     customer_name, phone, total_amount, total_pax, payment_status, pax_details
     FROM bookings WHERE id=$1`,[req.params.id]);
   if (!rows.length) return res.status(404).json({error:'Booking tidak dijumpai'});
-  res.set('Cache-Control','no-store').json(rows[0]);
+  res.set('Cache-Control','no-store').json({...rows[0],payment:summary(rows[0])});
 });
 router.use((err,req,res,next)=>{
   console.error('Booking operation failed',err.code);

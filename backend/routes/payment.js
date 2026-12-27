@@ -4,7 +4,7 @@ const publicUrl = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || pr
 const pool = require('../config/db');
 
 const router = express.Router();
-const TRANSACTION_FEE = 1.60;
+const {payable,summary} = require('../pricing');
 
 /**
  * =====================================================
@@ -30,18 +30,21 @@ router.post('/billplz', async (req, res) => {
 
     const booking = result.rows[0];
 
-    if (booking.payment_status === 'PAID') {
+    if (booking.payment_status !== 'PENDING') {
       return res.status(400).json({ error: 'Booking sudah dibayar' });
     }
 
+    const {total} = summary(booking);
+    if (req.body.expected_cents !== undefined && req.body.expected_cents !== total) {
+      return res.status(409).json({error:'Jumlah berubah. Muat semula halaman untuk semak bayaran.'});
+    }
     if (booking.bill_id) {
       return res.json({
         payment_url: `https://www.billplz.com/bills/${booking.bill_id}`
       });
     }
 
-    const finalAmount =
-      Number(booking.total_amount) + TRANSACTION_FEE;
+
 
     const billRes = await axios.post(
       `${process.env.BILLPLZ_BASE_URL}/bills`,
@@ -50,7 +53,7 @@ router.post('/billplz', async (req, res) => {
         description: `Tempahan Buffet - ${booking.customer_name}`,
         email: booking.email,
         name: booking.customer_name,
-        amount: Math.round(finalAmount * 100),
+        amount: total,
         callback_url: `${publicUrl}/api/payment/callback`,
         redirect_url: `${publicUrl}/api/payment/return`
       },
@@ -89,7 +92,7 @@ async function verifyBill(id) {
     auth: { username: process.env.BILLPLZ_API_KEY, password: '' },
     timeout: 10000
   });
-  const expected = Math.round((Number(rows[0].total_amount) + TRANSACTION_FEE) * 100);
+  const expected = payable(rows[0].total_amount);
   if (data.id !== id || data.collection_id !== process.env.BILLPLZ_COLLECTION_ID ||
       data.paid !== true || Number(data.paid_amount) !== expected) return null;
   const result = await pool.query(
